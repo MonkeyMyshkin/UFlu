@@ -10,6 +10,28 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// seir2_cpp
+List seir2_cpp(NumericVector state, NumericMatrix beta, int kE, int kI, double muE, double muI, NumericVector ifr, NumericVector mult_sus, NumericVector mort_mult, int days, int substeps, bool stochastic);
+RcppExport SEXP _uflusim_seir2_cpp(SEXP stateSEXP, SEXP betaSEXP, SEXP kESEXP, SEXP kISEXP, SEXP muESEXP, SEXP muISEXP, SEXP ifrSEXP, SEXP mult_susSEXP, SEXP mort_multSEXP, SEXP daysSEXP, SEXP substepsSEXP, SEXP stochasticSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericVector >::type state(stateSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type beta(betaSEXP);
+    Rcpp::traits::input_parameter< int >::type kE(kESEXP);
+    Rcpp::traits::input_parameter< int >::type kI(kISEXP);
+    Rcpp::traits::input_parameter< double >::type muE(muESEXP);
+    Rcpp::traits::input_parameter< double >::type muI(muISEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type ifr(ifrSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type mult_sus(mult_susSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type mort_mult(mort_multSEXP);
+    Rcpp::traits::input_parameter< int >::type days(daysSEXP);
+    Rcpp::traits::input_parameter< int >::type substeps(substepsSEXP);
+    Rcpp::traits::input_parameter< bool >::type stochastic(stochasticSEXP);
+    rcpp_result_gen = Rcpp::wrap(seir2_cpp(state, beta, kE, kI, muE, muI, ifr, mult_sus, mort_mult, days, substeps, stochastic));
+    return rcpp_result_gen;
+END_RCPP
+}
 // rbinom_chain
 IntegerVector rbinom_chain(int n, double p, int steps);
 RcppExport SEXP _uflusim_rbinom_chain(SEXP nSEXP, SEXP pSEXP, SEXP stepsSEXP) {
@@ -25,6 +47,7 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_uflusim_seir2_cpp", (DL_FUNC) &_uflusim_seir2_cpp, 12},
     {"_uflusim_rbinom_chain", (DL_FUNC) &_uflusim_rbinom_chain, 3},
     {NULL, NULL, 0}
 };

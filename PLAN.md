@@ -138,7 +138,7 @@ Before any real development, prove each risky link end to end with throw-away co
 
 Groups g ∈ {L, H}. Compartments per group: `S`, `E1..E_kE`, `I1..I_kI`, `R`, `D`, plus incidence counters (new infections, new infectious onsets, new deaths).
 
-- **Gamma periods.** Implemented as Erlang chains (linear chain trick), so **shape parameters must be integers ≥ 1**. The parser rejects non-integers. Per-stage exit probability: `p = 1 − exp(−k/μ · dt)`.
+- **Gamma periods.** Implemented as Erlang chains (linear chain trick), so **shape parameters must be integers ≥ 1**. The parser rejects non-integers. Per-stage exit probability is **mean-matched**: `p = k·dt/μ`, so the number of steps in a stage is geometric with mean μ/(k·dt) and the mean period is exactly μ. (The usual `1 − exp(−k/μ · dt)` with dt = 1 day would stretch each 1-day stage to 1.58 days on average.)
 - **Force of infection** (frequency dependent, well mixed):
   `λ_g = β0 · σ_g · m_g(t) · Σ_h I_h / N`, where:
   - `σ_g` = relative susceptibility (σ_L = 1, σ_H = `rel_susceptibility_high`; = 1 in the prototype, as §5 of the spec requires);
@@ -151,21 +151,26 @@ Groups g ∈ {L, H}. Compartments per group: `S`, `E1..E_kE`, `I1..I_kI`, `R`, `
   - Each stage moves on with a binomial draw.
   - Exits from the last I stage are split by `Binomial(exits, IFR_g · M(t))` into D, with the rest going to R.
   - **Mortality is an infection fatality probability applied at exit**, not a competing hazard. This keeps "100× higher" exact and easy to explain.
-- **Time step.** `dt = 1` day by default. Optional `substeps` (e.g. 4) for accuracy; incidence is still reported daily.
+- **Time step.** **4 substeps per day by default** (dt = 0.25 day); must be at least max(k/μ). Output is still daily.
 - **No births or background deaths**, as specified.
 
 ### 3.2 C++ interface
 
 ```cpp
-// [[Rcpp::export]]
-List seir2_step(IntegerVector state, NumericVector pars,
-                NumericVector mult_sus,   // length 2: m_L, m_H
-                double mort_mult, int days, int substeps);
+// [[Rcpp::export(.seir2_cpp)]]  wrapped in R as seir2_simulate(params, state, days,
+//                                                mult_sus, mort_mult, stochastic)
+List seir2_cpp(NumericVector state, NumericMatrix beta, int kE, int kI,
+               double muE, double muI, NumericVector ifr,
+               NumericVector mult_sus,   // length 2: low, high
+               NumericVector mort_mult,  // length 2: low, high
+               int days, int substeps, bool stochastic);
 ```
 
 - The function is **stateful through its arguments only**. The R engine owns the state vector and calls `seir2_step()` for one reporting interval (7 days), so decisions and events are applied between calls.
-- It returns the new state plus daily incidence matrices (days × {inf_L, inf_H, onset_L, onset_H, death_L, death_H, prev_I}).
-- It also exports a whole-run function, `seir2_run(…, schedule)`, used by the master for fast replicates. This keeps the replicate loop in C++.
+- It returns the new state plus a daily table: new infections, onsets of infectiousness, exits from I (recoveries + deaths, used for reporting on recovery), deaths, and E and I at the end of each day, per group.
+- `stochastic = FALSE` gives the deterministic limit of the same discrete model (used in tests and for baseline curves).
+- **No separate whole-run C++ function.** The master's replicates use the same R engine loop as the student app (one `seir2_simulate()` call per week), so the random draws are identical and replay is exact. Speed is ample: 500 full 26-week runs take about 0.3 s.
+- Theory helpers for teaching: `seir2_growth_rate()` and `seir2_extinction_prob()` (chance fade-out).
 - Simulator registry: `uflusim::simulators()` returns a named list (`"seir2_erlang"` → the step function, parameter spec and state layout). Scenarios refer to the simulator by name. New simulators (network, spatial, IBM) register the same way.
 
 ### 3.3 Tests (testthat)
@@ -177,6 +182,15 @@ List seir2_step(IntegerVector state, NumericVector pars,
 - Simulated mean latent and infectious durations match μ_E and μ_I.
 - The fade-out probability with 3 seeds matches the branching-process value (useful for the master's teaching panel).
 - Edge cases: zero infectious individuals; multipliers of 0; a 100% IFR.
+
+**Phase 1 results (2026-12-17).** `uflusim` 0.1.0, 158 tests passing:
+- population conserved, no negative or fractional counts; seeded runs reproducible, and splitting a run into weekly calls gives identical results;
+- deterministic final size matches the final-size equation (0.5834 against 0.5828);
+- against the continuous-time Erlang ODE (deSolve): peak day within 1 day, peak prevalence within 0.1%, identical final size, for shapes 1–3;
+- early growth rate matches the exact discrete theory (0.1008/day) and the continuous theory (0.1021/day) within 1.5%;
+- latent and infectious period distributions match their exact theoretical distribution to 1e-8;
+- chance fade-out matches branching-process theory. **Correction:** with R0 = 1.5, shape-2 periods and 3 seeds, about **17%** of outbreaks die out (not the 30–45% I estimated earlier, which assumed exponential periods);
+- IFR and mortality multipliers exact; interventions act on the right group.
 
 **Reference code.** `MonkeyMyshkin/epi_models` uses SimInf (exponential periods, no Rcpp) and a base-R RK4 ODE solver. We **use it for validation only**: with shape = 1, our model reduces to that SEIR and its outputs can be compared. Once it carries GPL-3.0-or-later (§6.5), code such as the RK4 ODE solver can be reused directly.
 

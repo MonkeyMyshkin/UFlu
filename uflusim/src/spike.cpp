@@ -12,6 +12,7 @@ using namespace Rcpp;
 //' @param p per-step removal probability
 //' @param steps number of steps
 //' @return integer vector of removals per step
+//' @export
 // [[Rcpp::export]]
 IntegerVector rbinom_chain(int n, double p, int steps) {
   IntegerVector out(steps);

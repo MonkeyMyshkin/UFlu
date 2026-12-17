@@ -6,7 +6,7 @@
 \alias{uflusim-package}
 \title{uflusim: Stochastic Epidemic Simulators for the UFlu Teaching Game}
 \description{
-Rcpp implementations of stochastic epidemic models used by the UFlu outbreak-control teaching game. Phase 0 spike: a minimal Rcpp function used to prove the WebAssembly build and Shinylive loading path.
+Rcpp implementations of stochastic epidemic models used by the UFlu outbreak-control teaching game. The first model is a two-group (low/high risk) SEIR model with Erlang latent and infectious periods, simulated as a discrete-time binomial-chain tau-leap that uses R's random number generator, so runs are reproducible natively and in 'webR'.
 }
 \seealso{
 Useful links:

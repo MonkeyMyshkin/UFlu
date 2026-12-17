@@ -1,16 +1,18 @@
 Package: uflusim
 Type: Package
 Title: Stochastic Epidemic Simulators for the UFlu Teaching Game
-Version: 0.0.1
+Version: 0.1.0
 Authors@R: person("UFlu", "authors", role = c("aut", "cre"), email = "uflu@example.invalid")
 Description: Rcpp implementations of stochastic epidemic models used by the
-    UFlu outbreak-control teaching game. Phase 0 spike: a minimal Rcpp
-    function used to prove the WebAssembly build and Shinylive loading path.
+    UFlu outbreak-control teaching game. The first model is a two-group
+    (low/high risk) SEIR model with Erlang latent and infectious periods,
+    simulated as a discrete-time binomial-chain tau-leap that uses R's random
+    number generator, so runs are reproducible natively and in 'webR'.
 License: GPL (>= 3)
 Encoding: UTF-8
 LinkingTo: Rcpp
-Imports: Rcpp
-Suggests: testthat (>= 3.0.0)
+Imports: Rcpp, stats
+Suggests: deSolve, testthat (>= 3.0.0)
 Config/testthat/edition: 3
 URL: https://github.com/MonkeyMyshkin/UFlu
 BugReports: https://github.com/MonkeyMyshkin/UFlu/issues
