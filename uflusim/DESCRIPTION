@@ -1,7 +1,7 @@
 Package: uflusim
 Type: Package
 Title: Stochastic Epidemic Simulators for the UFlu Teaching Game
-Version: 0.2.0
+Version: 0.2.1
 Authors@R: person("UFlu", "authors", role = c("aut", "cre"), email = "uflu@example.invalid")
 Description: Rcpp implementations of stochastic epidemic models used by the
     UFlu outbreak-control teaching game. The first model is a two-group

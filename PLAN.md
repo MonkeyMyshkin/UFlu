@@ -457,6 +457,9 @@ Decisions and additions:
 - **Deploy:** the Pages workflow waits up to an hour for r-universe to publish the uflusim version in the commit, then builds. This also fixes the Phase 0 deploy failure.
   - r-universe only rebuilds on its periodic sync (about every 80 minutes here), so a package change takes up to about 1.5 h to reach students.
   - Installing the r-universe GitHub app on the UFlu repo would make rebuilds immediate.
+- **Live-site fixes after the first deploy:**
+  - A typed class code was lost when Shinylive reloads the page on a browser's first visit (its service worker taking control). The loader now puts the code in the URL (`?session=CODE&via=code`) as soon as it's submitted.
+  - The scenario hash differed between webR and native R for the same file (Shinylive adds a final newline when it writes bundled files). uflusim 0.2.1 hashes the text with line endings normalised and trailing blank space removed.
 
 ### 6.1 Technology choices for fast webR load
 
@@ -615,6 +618,16 @@ Fallbacks:
 - **Retention:** a daily scheduled job deletes everything older than 7 days. Only nicknames, anonymous client ids and game data are ever stored.
 - Limits are far above class needs (free tier: 100k requests/day; D1 5M reads and 100k writes/day).
 - Guessing a code only lets someone add results to that class; the master validates every payload, and closed sessions accept nothing.
+
+**Phase 5 results (2026-12-17).** The instructor app is in `master/`: `app.R` plus `R/` (`db.R`, `relay.R`, `payload.R`, `results.R`, `picker.R`, `plots.R`, `exemplars.R`, `demo.R`); guide in `master/README.md`; 62 tests in `master/tests/` (run in CI). Tested in headless Chrome with three students playing the live site at once (QR on a phone, typed code on a laptop, link on a phone), a 40-student demo class, and a pasted results code.
+
+- **Tabs:** Join (projection screen: QR, code, link, live counters), Class (deaths vs cost with exemplar clouds and best trade-offs, curves, who-did-what timeline, spread of outcomes, table with CSV), Call on someone, Chance (fan charts, outcome spreads, fade-out, summary table), Replay ("how much was luck?"), Sessions (view, reopen, close, delete; demo class).
+- **A selected student is shared by every view:** click a scatter point, a timeline row or a table line, or pick one; the Replay tab follows.
+- **Checks on arrival:** malformed results are rejected and counted. Others are stored with flags: different scenario file or uflusim version, replay doesn't reproduce the totals (every game is replayed on arrival, ~7 ms each), another class, pasted practice game, unknown nickname. The same game arriving twice (relay and pasted code) is stored once.
+- **Exemplars** run in a background R process (`callr`) when a class opens: 500 replicates × 5 strategies in about 13 s, cached per scenario hash and uflusim version.
+- **Robustness:** closing the browser tab no longer closes the class; a restarted app resumes the open class; polling uses a 5 s timeout so a bad network can't freeze the screen; rejected results aren't fetched again.
+- **Picker:** filters by choice (used X, started X by week w, lifted then re-imposed X, never intervened) or outcome (top/bottom quarter of deaths or cost, best trade-offs, died out, had an event, nearest a clicked point). Skips students already called until everyone matching has been.
+- **Found by testing on the live site:** the webR/native scenario-hash difference above (every live game was flagged "different scenario file" until fixed).
 
 ---
 

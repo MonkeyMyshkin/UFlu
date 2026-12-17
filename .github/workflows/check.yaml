@@ -1,9 +1,9 @@
-# R CMD check for the uflusim package.
+# R CMD check for the uflusim package, scenario validation, and the master app's tests.
 name: check
 on:
   push:
     branches: [main]
-    paths: [uflusim/**, scenarios/**, tools/validate_scenarios.R, .github/workflows/check.yaml]
+    paths: [uflusim/**, scenarios/**, master/**, shared/**, tools/validate_scenarios.R, .github/workflows/check.yaml]
   pull_request:
 jobs:
   check:
@@ -16,7 +16,7 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           working-directory: uflusim
-          extra-packages: any::rcmdcheck
+          extra-packages: any::rcmdcheck any::DBI any::RSQLite any::callr
       - uses: r-lib/actions/check-r-package@v2
         with:
           working-directory: uflusim
@@ -24,3 +24,5 @@ jobs:
         run: |
           R CMD INSTALL uflusim
           Rscript tools/validate_scenarios.R
+      - name: Master app tests
+        run: Rscript -e 'testthat::test_dir("master/tests/testthat", stop_on_failure = TRUE)'

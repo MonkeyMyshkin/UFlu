@@ -121,7 +121,7 @@ read_scenario <- function(path = NULL, text = NULL, dir = NULL) {
   raw <- tryCatch(yaml_read(text),
                   error = function(e) stop("Scenario is not valid YAML: ", conditionMessage(e), call. = FALSE))
   sc <- validate_scenario(raw, dir)
-  sc$hash <- paste0("sha256:", tools::sha256sum(bytes = charToRaw(enc2utf8(text))))
+  sc$hash <- scenario_hash(text)
   sc$dir <- dir
   sc
 }
@@ -485,4 +485,14 @@ print.uflu_exemplars <- function(x, ...) {
               length(x$exemplars), x$scenario, x$replicates))
   for (e in x$exemplars) cat(sprintf("  - %s: %s\n", e$id, e$label))
   invisible(x)
+}
+
+# SHA-256 of the scenario text, normalised so that copies of the same file
+# hash alike wherever they are read: CRLF line endings and trailing blank
+# lines or spaces are ignored (Shinylive, for one, adds a final newline when
+# it writes bundled files into webR's file system).
+scenario_hash <- function(text) {
+  text <- gsub("\r\n?", "\n", enc2utf8(paste(text, collapse = "\n")))
+  text <- sub("[[:space:]]+$", "", text)
+  paste0("sha256:", tools::sha256sum(bytes = charToRaw(text)))
 }

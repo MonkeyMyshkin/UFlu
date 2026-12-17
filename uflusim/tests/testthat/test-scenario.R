@@ -48,6 +48,19 @@ test_that("the hash identifies the exact file", {
   expect_false(identical(load_proto(paste0(proto_text(), "\n# a comment")), a))
 })
 
+test_that("the hash ignores line endings and trailing blank lines", {
+  # e.g. Shinylive adds a final newline when it writes files into webR
+  txt <- proto_text()
+  h <- read_scenario(text = txt)$hash
+  expect_equal(read_scenario(text = paste0(txt, "\n\n"))$hash, h)
+  expect_equal(read_scenario(text = gsub("\n", "\r\n", txt))$hash, h)
+  f <- tempfile(fileext = ".yaml")
+  writeLines(txt, f)
+  expect_equal(uflusim:::scenario_hash(readLines(f)), h)
+  cat(txt, "\n\n\n", file = f, sep = "")
+  expect_equal(uflusim:::scenario_hash(readLines(f)), h)
+})
+
 test_that("defaults are filled in", {
   txt <- sub("surveillance:\n(  [^\n]*\n)+", "", proto_text(), perl = TRUE)
   expect_false(grepl("case_definition", txt))
