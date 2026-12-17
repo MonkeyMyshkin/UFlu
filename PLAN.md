@@ -372,6 +372,30 @@ Rule exemplars are evaluated on **reported** data, which is what a real decision
 
 The engine is UI-free, so the client, the master's replay function and the tests all run the same code.
 
+**Phase 3 results (2026-12-17).** Implemented in `uflusim/R/engine.R`: `game_new()`, `game_set_policy()`, `game_advance()`, `game_weekly()`, `game_daily()`, `game_summary()`, `game_payload()`, `game_replay()`, `game_play_choices()`, `play_strategy()`, `run_replicates()`. The engine has 121 tests (391 in the package); the steps are as sketched below. Additions and decisions:
+- **Each game has its own random-number stream.** The game is seeded once (Mersenne-Twister), and its RNG state is stored in the game object and swapped in only while the game draws. Anything else the app does with random numbers (nicknames, Shiny) can't change the game, and the game leaves the caller's stream untouched. So (package version, scenario hash, seed, choices) determine a game exactly.
+- **Replay check:** `game_replay()` re-plays a submitted payload and checks the totals; a payload from a different scenario file is refused. The payload is about 0.9 kB of JSON (choices as 0/1 per week, event on/off runs, weekly series, totals).
+- **Events:** threshold (reversible or once), scheduled (with `duration_intervals`, `repeat` = every `at_interval` weeks) and random (per-interval probability, optional condition). An event is decided at the end of week *w* and applies from week *w*+1. A random event that has just ended stays off for at least one interval. Events already in force at the start appear in `game_new()$last`.
+- **News:** the "switched on/off" lines for any policy change, then the first matching headline.
+- **End screen:** `good_when` is checked on the final totals.
+- **Exemplar rules** decide at the start of week *w* using week *w*−1's figures, as students do.
+- **Speed (native):** 500 replicates of one strategy take about 2.5 s; all five exemplars × 500 take 13 s. The master should run these when a session opens (Phase 5), not when the instructor asks for them.
+
+First look at the prototype exemplars (500 replicates each, provisional parameters):
+
+| Strategy | Faded out | Median deaths | 90th pct deaths | Median cost | Median weeks |
+|---|---|---|---|---|---|
+| Do nothing | 23% | 1,765 | 1,826 | £3.6bn | 26 |
+| Schools only (all game) | 42% | 268 | 867 | £633m | 26 |
+| Early lockdown (wk 3–10) | 100% | 0 | 0 | £49m | 4 |
+| Late lockdown (wk 10–17) | 100% | 85 | 243 | £283m | 13 |
+| Reactive (>200 on, <50 off) | 89% | 11 | 27 | £97m | 11 |
+
+Points for Phase 6:
+- An early lockdown always wipes out the 3 seed cases, ending the game in week 4. That is a valid lesson, but it is too easy.
+- 23% of do-nothing games fizzle out by chance.
+- Options to consider: more seeds, importations (a random or scheduled event that adds infections, which needs a new effect type), or a later start.
+
 ```r
 g <- game_new(scenario, seed)          # initial state, RNG seed stored
 g <- game_set_policy(g, list(lockdown = TRUE, school_closure = FALSE))
