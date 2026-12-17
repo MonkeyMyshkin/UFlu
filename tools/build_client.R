@@ -34,7 +34,7 @@ client_version <- sprintf("%s+%s", want, Sys.getenv("GITHUB_SHA", sha) |> substr
 src <- file.path(tempdir(), "uflu-client")
 unlink(src, recursive = TRUE); dir.create(src)
 for (f in c("app.R", "R", "www")) invisible(file.copy(file.path("client", f), src, recursive = TRUE))
-file.copy("shared/nicknames.json", file.path(src, "www"))
+invisible(file.copy("shared/nicknames.json", file.path(src, "www")))
 
 # Public scenario files only: scenario.yaml and its images, never exemplars
 dir.create(file.path(src, "www", "scenarios"))
@@ -44,7 +44,7 @@ for (d in list.dirs(scen_root, recursive = FALSE)) {
   out <- file.path(src, "www", "scenarios", basename(d))
   dir.create(out)
   file.copy(file.path(d, "scenario.yaml"), out)
-  if (dir.exists(file.path(d, "img"))) file.copy(file.path(d, "img"), out, recursive = TRUE))
+  if (dir.exists(file.path(d, "img"))) file.copy(file.path(d, "img"), out, recursive = TRUE)
   message(sprintf("scenario %s v%s %s", sc$id, sc$version, substr(sc$hash, 1, 19)))
 }
 stopifnot(!length(list.files(src, pattern = "exemplars", recursive = TRUE)))
@@ -55,7 +55,7 @@ app <- sub('^CLIENT_VERSION <- .*$', sprintf('CLIENT_VERSION <- "%s"', client_ve
 writeLines(app, file.path(src, "app.R"))
 
 # ---- export
-unlink("site", recursive = TRUE))
+unlink("site", recursive = TRUE)
 shinylive::export(src, "site", quiet = TRUE)
 
 # ---- add the loading/join screen to index.html
@@ -64,8 +64,8 @@ for (f in c("loader.css", "loader.js")) file.copy(file.path("client/loader", f),
 js <- readLines("site/loader/loader.js")
 writeLines(sub("__UFLU_RELAY_URL__", relay, js, fixed = TRUE), "site/loader/loader.js")
 logo <- list.files(file.path(src, "www", "scenarios"), pattern = "^logo[.]", recursive = TRUE, full.names = TRUE)[1]
-file.copy(logo, "site/loader/logo.webp")
-file.copy("client/www/favicon.png", "site/favicon.png")
+invisible(file.copy(logo, "site/loader/logo.webp"))
+invisible(file.copy("client/www/favicon.png", "site/favicon.png"))
 
 idx <- paste(readLines("site/index.html"), collapse = "\n")
 overlay <- paste(readLines("client/loader/loader.html"), collapse = "\n")
