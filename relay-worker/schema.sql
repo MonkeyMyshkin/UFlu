@@ -18,5 +18,7 @@ CREATE TABLE IF NOT EXISTS joins (
   session TEXT NOT NULL,
   client_id TEXT NOT NULL,
   at TEXT NOT NULL,
+  nickname TEXT,
   PRIMARY KEY (session, client_id)
 );
+CREATE UNIQUE INDEX IF NOT EXISTS joins_nickname ON joins (session, nickname);

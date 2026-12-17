@@ -5,7 +5,7 @@
 
 schema_version: 1
 id: uflu-cambridge
-version: 0.1.0
+version: 0.1.1
 title: "Outfluenza comes to Cambridge"
 logo: img/logo.webp
 
@@ -117,6 +117,14 @@ end_screens:
   good_alt: "A politician celebrating at a podium"
   bad: img/sad_pm.webp
   bad_alt: "A politician looking dejected"
+  good_title: "Crisis managed"
+  good_text: |
+    You kept the total cost of the outbreak to **{total_cost}**, with
+    {deaths} deaths. The city is grateful.
+  bad_title: "A costly outbreak"
+  bad_text: |
+    The outbreak cost Cambridge **{total_cost}**, with {deaths} deaths.
+    Could a different strategy have done better?
   good_when: "total_cost < 1_000_000_000"   # PROVISIONAL
 
 credits:

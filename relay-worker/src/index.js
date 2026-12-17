@@ -6,7 +6,8 @@
 //
 // Public (students):
 //   GET  /s/{code}                 -> {code, scenario} if the session is open
-//   POST /s/{code}/hello           -> record a join   (body: {client_id})
+//   POST /s/{code}/hello           -> record a join   (body: {client_id, nickname})
+//                                     -> {ok, nickname}: the name made unique in the class
 //   POST /s/{code}/submit          -> store a result  (body: game JSON, text/plain)
 //   GET  /{code}                   -> redirect to the student app for that class
 //   GET  /                         -> redirect to the student app
@@ -16,7 +17,18 @@
 //   GET    /admin/s/{code}/results?after={id}  -> new submissions + join count
 //   DELETE /admin/s/{code}/data    -> delete everything for a session
 
+import WORDS from "../../shared/nicknames.json";
+
 const CODE_RE = /^[A-HJKMNP-Z2-9]{6}$/;
+const ADJ = new Set(WORDS.adjectives);
+const ANIMAL = new Set(WORDS.animals);
+
+// "Brave Otter" or "Brave Otter 2": words from the shared list only, so
+// nothing a student types can reach the instructor's projector.
+function validNickname(name, allowNumber = true) {
+  const m = /^([A-Z][a-z]+) ([A-Z][a-z]+)(?: ([2-9]|[1-9][0-9]))?$/.exec(String(name || ""));
+  return !!m && ADJ.has(m[1]) && ANIMAL.has(m[2]) && (allowNumber || !m[3]);
+}
 const MAX_BODY = 100_000;
 const MAX_SUBMISSIONS_PER_SESSION = 5_000;
 const RETENTION_DAYS = 7;
@@ -133,14 +145,48 @@ export default {
         if (b.error) return json({ error: b.error }, b.status);
         const cid = String(b.json.client_id || "").slice(0, 64);
         if (!cid) return json({ error: "missing client_id" }, 400);
-        await env.DB.prepare("INSERT OR IGNORE INTO joins (session, client_id, at) VALUES (?, ?, ?)")
-          .bind(code, cid, now()).run();
-        return json({ ok: true });
+        const want = b.json.nickname;
+        if (want === undefined || want === null || want === "") {
+          await env.DB.prepare("INSERT OR IGNORE INTO joins (session, client_id, at) VALUES (?, ?, ?)")
+            .bind(code, cid, now()).run();
+          return json({ ok: true });
+        }
+        if (!validNickname(want, false)) return json({ error: "invalid nickname" }, 400);
+        // Keep this student's current name if it is the one asked for
+        const mine = await env.DB.prepare("SELECT nickname FROM joins WHERE session = ? AND client_id = ?")
+          .bind(code, cid).first();
+        if (mine && mine.nickname && (mine.nickname === want || mine.nickname.startsWith(want + " "))) {
+          return json({ ok: true, nickname: mine.nickname });
+        }
+        // Otherwise the first free one of "Brave Otter", "Brave Otter 2", ...
+        // (a unique index settles two students claiming the same name at once)
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const taken = await env.DB.prepare(
+            "SELECT nickname FROM joins WHERE session = ? AND client_id != ? AND (nickname = ? OR nickname LIKE ?)")
+            .bind(code, cid, want, want + " %").all();
+          const used = new Set(taken.results.map(r => r.nickname));
+          let name = want;
+          for (let k = 2; used.has(name) && k < 100; k++) name = `${want} ${k}`;
+          if (used.has(name)) return json({ error: "nickname unavailable" }, 409);
+          try {
+            await env.DB.prepare(
+              "INSERT INTO joins (session, client_id, at, nickname) VALUES (?, ?, ?, ?) " +
+              "ON CONFLICT (session, client_id) DO UPDATE SET nickname = excluded.nickname")
+              .bind(code, cid, now(), name).run();
+            return json({ ok: true, nickname: name });
+          } catch (e) {
+            if (!/UNIQUE/i.test(String(e))) throw e;
+          }
+        }
+        return json({ error: "busy, try again" }, 503);
       }
 
       if (parts.length === 3 && parts[2] === "submit" && m === "POST") {
         const b = await readBody(request);
         if (b.error) return json({ error: b.error }, b.status);
+        if (b.json.nickname !== undefined && !validNickname(b.json.nickname)) {
+          return json({ error: "invalid nickname" }, 400);
+        }
         const count = await env.DB.prepare("SELECT COUNT(*) AS n FROM submissions WHERE session = ?").bind(code).first();
         if (count.n >= MAX_SUBMISSIONS_PER_SESSION) return json({ error: "session full" }, 429);
         const r = await env.DB.prepare("INSERT INTO submissions (session, received_at, payload) VALUES (?, ?, ?)")

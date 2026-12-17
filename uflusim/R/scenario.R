@@ -304,11 +304,14 @@ validate_scenario <- function(sc, dir) {
 
   # end screens
   es <- sc$end_screens %||% list()
-  if (chk_keys(ck, es, "end_screens", c("good", "bad", "good_when", "good_alt", "bad_alt"))) {
+  if (chk_keys(ck, es, "end_screens", c("good", "bad", "good_when", "good_alt", "bad_alt",
+                                         "good_title", "good_text", "bad_title", "bad_text"))) {
     chk_image(ck, es$good, "end_screens.good", dir)
     chk_image(ck, es$bad, "end_screens.bad", dir)
     chk_str(ck, es$good_alt, "end_screens.good_alt")
     chk_str(ck, es$bad_alt, "end_screens.bad_alt")
+    for (k in c("good_title", "bad_title")) chk_str(ck, es[[k]], paste0("end_screens.", k), required = FALSE)
+    for (k in c("good_text", "bad_text")) chk_template(ck, es[[k]], paste0("end_screens.", k), required = FALSE)
     rules$end <- chk_rule(ck, es$good_when, "end_screens.good_when", variables)
   }
   if (chk_keys(ck, sc$credits %||% list(), "credits", c("images", "code"))) {

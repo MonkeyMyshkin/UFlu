@@ -155,3 +155,12 @@ test_that("schedules accept single weeks, ranges and comma lists", {
   expect_equal(parse_intervals(list("1-3", 8, "10, 12-13"), 26), c(1:3, 8, 10, 12, 13))
   expect_error(parse_intervals("week 3", 26), "is not a week")
 })
+
+test_that("end screens can have titles and texts with placeholders", {
+  sc <- read_scenario(text = paste(readLines(test_path("fixtures", "prototype", "scenario.yaml")), collapse = "\n"))
+  expect_equal(sc$end_screens$good_title, "Crisis managed")
+  expect_match(template_fill(sc$end_screens$bad_text, list(total_cost = 2e9, deaths = 12)), "\u00a32.0bn")
+  txt <- sub("  bad_text: |", "  bad_text: \"Cost {money}\"\n  old_text: |",
+             paste(readLines(test_path("fixtures", "prototype", "scenario.yaml")), collapse = "\n"), fixed = TRUE)
+  expect_error(read_scenario(text = txt), "end_screens.bad_text")
+})

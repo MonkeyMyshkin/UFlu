@@ -1,0 +1,15 @@
+{
+  "_comment": "Words for students' anonymous two-word nicknames (adjective + animal). Shared by the student app and the relay Worker, which accepts no other names. Keep every word inoffensive in any combination.",
+  "adjectives": ["Amber", "Azure", "Bold", "Brave", "Breezy", "Bright", "Calm", "Cheerful", "Clever", "Coral",
+    "Cosmic", "Crimson", "Curious", "Dapper", "Daring", "Eager", "Fancy", "Frosty", "Gentle", "Golden",
+    "Happy", "Indigo", "Ivory", "Jade", "Jolly", "Kind", "Lively", "Lucky", "Mellow", "Merry",
+    "Mighty", "Misty", "Noble", "Plucky", "Polite", "Proud", "Quick", "Quiet", "Rapid", "Royal",
+    "Rustic", "Scarlet", "Shiny", "Silver", "Sleepy", "Snappy", "Sparkly", "Speedy", "Spotty", "Steady",
+    "Sunny", "Swift", "Teal", "Tidy", "Tiny", "Velvet", "Vivid", "Witty", "Zesty", "Zippy"],
+  "animals": ["Badger", "Beaver", "Bison", "Camel", "Cheetah", "Crane", "Dolphin", "Eagle", "Falcon", "Ferret",
+    "Finch", "Fox", "Gecko", "Gibbon", "Giraffe", "Hedgehog", "Heron", "Ibis", "Kestrel", "Koala",
+    "Lemur", "Leopard", "Llama", "Lynx", "Magpie", "Marmot", "Meerkat", "Moose", "Narwhal", "Newt",
+    "Ocelot", "Osprey", "Otter", "Owl", "Panda", "Pelican", "Penguin", "Platypus", "Puffin", "Quail",
+    "Rabbit", "Raven", "Robin", "Salmon", "Seal", "Sparrow", "Squirrel", "Stoat", "Swan", "Tapir",
+    "Tiger", "Toucan", "Turtle", "Walrus", "Wombat", "Wren", "Yak", "Zebra", "Kingfisher", "Hare"]
+}

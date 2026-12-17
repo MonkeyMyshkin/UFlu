@@ -8,3 +8,5 @@
 site/
 master/data/
 .Renviron
+.wrangler/
+node_modules/

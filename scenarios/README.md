@@ -42,7 +42,7 @@ interventions: [...]       # on/off measures students choose each interval
 events: [...]              # things that happen to them
 outcomes: { costs: { per_case: 500, per_death: 2000000 }, case_cost_basis: true_cases }
 news: [...]                # the ticker
-end_screens: { good: ..., good_alt: ..., bad: ..., bad_alt: ..., good_when: "total_cost < 1e9" }
+end_screens: { good: img/..., good_alt: ..., good_title: ..., good_text: ..., bad: ..., bad_alt: ..., bad_title: ..., bad_text: ..., good_when: "total_cost < 1e9" }
 credits: { images: "..." }
 ```
 
