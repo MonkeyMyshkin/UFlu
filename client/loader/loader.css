@@ -1,0 +1,42 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+#uflu-loader {
+  position: fixed; inset: 0; z-index: 10000; overflow-y: auto;
+  background: #f4f7fb; color: #1d2733;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex; align-items: flex-start; justify-content: center;
+  transition: opacity .4s;
+}
+#uflu-loader.uflu-l-done { opacity: 0; pointer-events: none; }
+.uflu-l-box { width: min(26rem, 92vw); margin: 6vh auto 2rem; text-align: center; }
+.uflu-l-logo { width: 9rem; height: 9rem; object-fit: contain; border-radius: 1rem; }
+#uflu-l-title { font-size: 2.2rem; margin: .5rem 0 0; }
+.uflu-l-sub { margin: .2rem 0 1.5rem; color: #4a5866; }
+#uflu-l-form label { display: block; font-weight: 600; margin-bottom: .4rem; }
+.uflu-l-row { display: flex; gap: .5rem; }
+#uflu-l-code {
+  flex: 1; min-width: 0; font-size: 1.5rem; letter-spacing: .2em; text-transform: uppercase; text-align: center;
+  padding: .45rem .5rem; border: 2px solid #8a97a6; border-radius: .5rem; min-height: 48px;
+}
+#uflu-l-code::placeholder { text-transform: none; letter-spacing: normal; font-size: 1.1rem; }
+#uflu-l-code:focus { outline: 3px solid #0072B2; outline-offset: 1px; }
+#uflu-l-join {
+  font-size: 1.1rem; padding: 0 1.2rem; min-height: 48px; border: 0; border-radius: .5rem;
+  background: #0072B2; color: #fff; font-weight: 600; cursor: pointer;
+}
+#uflu-l-msg { min-height: 1.5em; margin: .5rem 0; color: #a1340a; }
+.uflu-l-link {
+  background: none; border: 0; color: #005a8c; text-decoration: underline; font-size: 1rem;
+  min-height: 44px; cursor: pointer;
+}
+.uflu-l-ok { font-size: 1.15rem; color: #145c2e; }
+.uflu-l-loading { margin-top: 1.5rem; }
+.uflu-l-bar { height: 6px; background: #dbe3ec; border-radius: 3px; overflow: hidden; }
+.uflu-l-bar span { display: block; width: 35%; height: 100%; background: #0072B2; border-radius: 3px;
+  animation: uflu-l-slide 1.4s ease-in-out infinite; }
+@keyframes uflu-l-slide { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+.uflu-l-ready .uflu-l-bar span { animation: none; width: 100%; }
+.uflu-l-hint { font-size: .9rem; color: #5b6875; }
+@media (prefers-reduced-motion: reduce) {
+  .uflu-l-bar span { animation: none; width: 100%; opacity: .5; }
+  #uflu-loader { transition: none; }
+}

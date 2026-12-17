@@ -1,9 +1,11 @@
 # Build the Shinylive student app and publish it to GitHub Pages.
+# The app must bundle the WebAssembly build of the uflusim version in this
+# commit, so the build first waits (up to an hour) for r-universe to publish it.
 name: deploy-pages
 on:
   push:
     branches: [main]
-    paths: [client/**, tools/build_client.R, .github/workflows/deploy-pages.yaml]
+    paths: [client/**, scenarios/**, shared/**, uflusim/DESCRIPTION, tools/build_client.R, .github/workflows/deploy-pages.yaml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,16 +17,35 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: Wait for r-universe to publish this uflusim version
+        run: |
+          want=$(awk '/^Version:/{print $2}' uflusim/DESCRIPTION)
+          for i in $(seq 1 60); do
+            have=$(curl -s "https://monkeymyshkin.r-universe.dev/bin/emscripten/contrib/4.6/PACKAGES?nocache=$RANDOM" |
+                   awk '/^Package: uflusim$/{f=1} f&&/^Version:/{print $2; exit}')
+            echo "want $want, r-universe has ${have:-nothing}"
+            [ "$have" = "$want" ] && exit 0
+            sleep 60
+          done
+          echo "::error::r-universe has not published uflusim $want"; exit 1
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
       - name: Install R packages (uflusim from r-universe)
+        shell: Rscript {0}
         run: |
           install.packages(c("shinylive", "shiny", "bslib", "jsonlite"))
-          install.packages("uflusim", repos = c("https://monkeymyshkin.r-universe.dev", "https://cloud.r-project.org"))
-        shell: Rscript {0}
+          for (i in 1:5) {   # r-universe's CDN can lag its index by a few minutes
+            ok <- tryCatch({
+              install.packages("uflusim", repos = c("https://monkeymyshkin.r-universe.dev", "https://cloud.r-project.org"))
+              packageVersion("uflusim") == read.dcf("uflusim/DESCRIPTION", "Version")[[1]]
+            }, error = function(e) FALSE, warning = function(w) FALSE)
+            if (isTRUE(ok)) break
+            message("uflusim not installable yet; retrying in 2 minutes"); Sys.sleep(120)
+          }
       - name: Export Shinylive app
         env:
           UFLU_RELAY_URL: ${{ vars.UFLU_RELAY_URL }}

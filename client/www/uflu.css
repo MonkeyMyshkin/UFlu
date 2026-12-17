@@ -1,0 +1,67 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+body { background: #f4f7fb; }
+.uflu-narrow { max-width: 46rem; margin: 0 auto; }
+.uflu-center { text-align: center; padding: 3rem 0; }
+.uflu-small { font-size: .9rem; color: #4a5866; }
+.uflu-credits { font-size: .8rem; color: #5b6875; margin-top: 2rem; }
+
+/* start screen */
+.uflu-start-head h1 { font-size: 2rem; margin: .25rem 0 .5rem; }
+.uflu-badge { font-size: .95rem; padding: .45em .7em; }
+.uflu-nick { margin-top: .6rem; font-size: 1.1rem; }
+.uflu-nickname { font-size: 1.25rem; }
+.uflu-scen-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: .75rem; }
+.uflu-scen-card { flex-direction: row; align-items: center; gap: 1rem; padding: .75rem; }
+.uflu-scen-card .card-body { display: flex; flex-direction: row !important; gap: 1rem; align-items: center; padding: 0; }
+.uflu-scen-logo { width: 6rem; height: 6rem; object-fit: contain; border-radius: .5rem; flex: none; }
+
+/* intro and end */
+.uflu-hero { width: 100%; max-height: 18rem; object-fit: cover; border-radius: .75rem; }
+.uflu-howto ul { margin-bottom: 0; padding-left: 1.2rem; }
+.uflu-howto li { margin-bottom: .4rem; }
+.uflu-outcome { display: flex; gap: 1rem; align-items: center; margin: .5rem 0 1rem; }
+.uflu-outcome-img { width: 9rem; height: 9rem; object-fit: cover; border-radius: .75rem; flex: none; }
+@media (max-width: 575.98px) {
+  .uflu-outcome { flex-direction: column; text-align: center; }
+  .uflu-outcome-img { width: 100%; height: 12rem; }
+}
+.uflu-totals th { font-weight: normal; }
+.uflu-totals td { text-align: right; font-variant-numeric: tabular-nums; }
+.uflu-code { font-family: ui-monospace, Menlo, monospace; font-size: .8rem; word-break: break-all; }
+
+/* game */
+.uflu-status { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin: .25rem 0 .5rem; }
+.uflu-week { font-weight: 700; font-size: 1.2rem; }
+.uflu-ev-badge { font-size: .9rem; }
+.uflu-plot-card { margin-bottom: .5rem; }
+.uflu-plot-card .card-body { padding: .25rem; }
+.uflu-ticker {
+  overflow: hidden; white-space: nowrap; background: #1d2733; color: #fff; border-radius: .5rem;
+  padding: .55rem 0; margin-bottom: .75rem; font-weight: 500;
+}
+.uflu-ticker-inner { display: inline-block; padding-left: 100%; animation: uflu-ticker 18s linear infinite; }
+@keyframes uflu-ticker { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .uflu-ticker { white-space: normal; padding: .55rem .75rem; }
+  .uflu-ticker-inner { animation: none; padding-left: 0; }
+}
+.uflu-iv-list { display: grid; grid-template-columns: 1fr; gap: .6rem; }
+@media (min-width: 576px) and (max-width: 991.98px) { .uflu-iv-list { grid-template-columns: 1fr 1fr; } }
+.uflu-iv-card { margin: 0; }
+.uflu-iv-card .card-body { display: flex; flex-direction: row !important; gap: .75rem; padding: .6rem; align-items: center; }
+.uflu-iv-img { width: 5.5rem; height: 5.5rem; object-fit: cover; border-radius: .5rem; flex: none; }
+.uflu-iv-body { flex: 1; min-width: 0; }
+.uflu-iv-label { font-weight: 600; font-size: 1.05rem; }
+.uflu-info { min-width: 44px; min-height: 44px; border-radius: 50%; font-weight: 700; font-family: Georgia, serif; }
+/* big, easy-to-hit switches (>= 44 px target) */
+.uflu-iv-body .form-switch { min-height: 44px; display: flex; align-items: center; gap: .6rem; padding-left: 0; margin: .25rem 0 0; }
+.uflu-iv-body .form-switch .form-check-input { width: 3.4rem; height: 1.9rem; margin: 0; float: none; cursor: pointer; }
+/* The switch's label is the measure's name (for screen readers); show its state instead */
+.uflu-iv-body .form-check-label { font-size: 0; cursor: pointer; }
+.uflu-iv-body .form-check-label::after { content: "Off"; font-size: 1rem; color: #4a5866; }
+.uflu-iv-body .form-check-input:checked + .form-check-label::after { content: "On"; color: #00795a; font-weight: 700; }
+.uflu-policy-cost { margin: .6rem 0; min-height: 1.5em; }
+.uflu-advance { min-height: 52px; font-weight: 600; }
+.uflu-event-img { width: 100%; max-height: 15rem; object-fit: cover; border-radius: .5rem; margin-bottom: .5rem; }
+.btn { min-height: 44px; }
+.btn-sm { min-height: 36px; }

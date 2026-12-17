@@ -1,0 +1,35 @@
+<!-- UFlu loading and join screen: plain HTML shown while webR starts, so
+     joining a class overlaps the wait. Inserted into index.html by
+     tools/build_client.R. -->
+<div id="uflu-loader" role="dialog" aria-labelledby="uflu-l-title">
+  <div class="uflu-l-box">
+    <img class="uflu-l-logo" src="loader/logo.webp" alt="UFlu logo">
+    <h1 id="uflu-l-title">UFlu</h1>
+    <p class="uflu-l-sub">An outbreak-control game</p>
+
+    <div id="uflu-l-joined" hidden>
+      <p class="uflu-l-ok">Joined class <strong id="uflu-l-code-shown"></strong> &#10003;</p>
+    </div>
+    <div id="uflu-l-practice" hidden>
+      <p class="uflu-l-ok">Practice mode: your results won't be sent to anyone.</p>
+    </div>
+
+    <form id="uflu-l-form" hidden autocomplete="off" novalidate>
+      <label for="uflu-l-code">Enter your class code</label>
+      <div class="uflu-l-row">
+        <input id="uflu-l-code" name="code" inputmode="text" autocapitalize="characters"
+               spellcheck="false" maxlength="9" placeholder="e.g. K7Q2XD" aria-describedby="uflu-l-msg">
+        <button type="submit" id="uflu-l-join">Join</button>
+      </div>
+      <p id="uflu-l-msg" role="status" aria-live="polite"></p>
+      <button type="button" id="uflu-l-skip" class="uflu-l-link">Play without a class</button>
+    </form>
+    <p id="uflu-l-checking" hidden role="status">Checking class code&hellip;</p>
+
+    <div class="uflu-l-loading" role="status" aria-live="polite">
+      <div class="uflu-l-bar" aria-hidden="true"><span></span></div>
+      <p id="uflu-l-status">Loading the outbreak simulator&hellip; <span id="uflu-l-secs"></span></p>
+      <p class="uflu-l-hint" id="uflu-l-hint">The first visit can take up to a minute. Later visits are quicker.</p>
+    </div>
+  </div>
+</div>

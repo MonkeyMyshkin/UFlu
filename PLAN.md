@@ -426,6 +426,38 @@ Timing rules (shown to students in the intro):
 
 ## 6. Phase 4 — Student client (Shinylive)
 
+**Phase 4 results (2026-12-17).** The student app is in `client/`: `app.R`, `R/plot.R`, `www/uflu.js` and `www/uflu.css`, plus the loading/join screen in `loader/`. `tools/build_client.R` assembles it. Tested end to end in headless Chrome, natively and as the Shinylive build served locally, on a 390 px phone and a 1366 px laptop:
+- Joins tested: typed code, link, and QR (`?via=qr`); also practice mode.
+- Results arrive at the relay; no console errors.
+- **Startup:** about 8 s from opening the page to the start screen, with the site served locally. The live site measured 16–18 s cold in Phase 0.
+- **Play:** a full 26-week game in webR runs at under 0.5 s per week, including redrawing the chart.
+
+Decisions and additions:
+- **Join screen:** plain HTML in the top page, as planned. It hands the class to the app through `window.UFLU` (same origin), and fades out once the class is chosen and webR is ready.
+- **Nicknames:** the shared list (`shared/nicknames.json`) has 60 × 60 words. The relay makes names unique per class ("Brave Otter 2") and refuses names outside the list, at join and at submit.
+  - A nickname is kept in `localStorage`, so a reload keeps the same name.
+  - Students can re-roll it only until their first game is sent.
+- **Payload** = `game_payload()` plus `client_version` (package version + commit), `submitted_at`, `join_route` (code / link / qr), `load_ms` and `device` (phone or laptop, by width).
+- **Fallback results code:** `UFLU1.` + base64(zlib(JSON)), about 600 characters, with a Copy button. Phase 5's master must accept it.
+- **Unsent games** stay in `localStorage` and are re-sent when the app next opens, up to 7 days (the relay's retention).
+- **Chart (base R):**
+  - Bars show reported cases; a step line shows deaths so far (right axis).
+  - Below the chart, one lane per measure and event shows when each was in force.
+  - The end screen adds the true weekly infections.
+  - Colours are Okabe-Ito (colour-blind safe).
+- **Scenario format:**
+  - `end_screens` gained `good_title/good_text/bad_title/bad_text` (uflusim 0.2.0).
+  - The prototype now shows `costs` to students.
+- **Accessibility:**
+  - Each switch's accessible name is the measure; the visible text shows its On/Off state.
+  - Tap targets are at least 44 px.
+  - Enter advances the week, and a double tap can't skip a week.
+  - The ticker respects reduced motion.
+  - Every image has alt text.
+- **Deploy:** the Pages workflow waits up to an hour for r-universe to publish the uflusim version in the commit, then builds. This also fixes the Phase 0 deploy failure.
+  - r-universe only rebuilds on its periodic sync (about every 80 minutes here), so a package change takes up to about 1.5 h to reach students.
+  - Installing the r-universe GitHub app on the UFlu repo would make rebuilds immediate.
+
 ### 6.1 Technology choices for fast webR load
 
 - Packages: `shiny`, `bslib`, `yaml`, `jsonlite`, `uflusim` (+ Rcpp runtime). **Avoid ggplot2, plotly and the tidyverse in the client**; base R graphics are much lighter in webR.

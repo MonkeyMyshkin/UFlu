@@ -54,7 +54,7 @@ surveillance:
   case_definition: recovery   # counted when an infection ends: reporting lag
   reporting_fraction: 1.0
   reporting_delay_intervals: 0
-  shown: [reported_cases, deaths]
+  shown: [reported_cases, deaths, costs]
 
 interventions:
   - id: school_closure
