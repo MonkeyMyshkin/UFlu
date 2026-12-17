@@ -198,6 +198,17 @@ List seir2_cpp(NumericVector state, NumericMatrix beta, int kE, int kI,
 
 ## 4. Phase 2 — Scenario configuration (YAML)
 
+**Phase 2 results (2026-12-17).** Implemented in `uflusim` (`read_scenario()`, `read_exemplars()`, `rule_parse()`/`rule_eval()`, `template_fill()`, `list_scenarios()`). The real files are `scenarios/prototype/scenario.yaml` and `exemplars.yaml`; the authoring guide is `scenarios/README.md`. 270 tests pass; CI also runs `tools/validate_scenarios.R`. Changes from the draft below:
+- `time.horizon_weeks` became `time.horizon_intervals` (intervals need not be weeks).
+- `outcomes.case_basis: true` became `outcomes.case_cost_basis: true_cases | reported_cases`.
+- Images need `alt` text; end screens have `good_when` (a condition on the final totals) and `good_alt` / `bad_alt`.
+- Events: `threshold` (with `reversible`), `random` (`probability`, optional `condition`) and `scheduled` (`at_interval`), with optional `duration_intervals` and `repeat`. The engine implements these in Phase 3.
+- More condition variables: `new_deaths`, `total_cases`, `total_cost`. Conditions accept `and`/`or`/`not`, brackets, `1e9` and `1_000_000_000`.
+- **YAML 1.2 booleans:** the `yaml` package follows YAML 1.1, where `N`, `on` and `off` mean true/false (which broke `N:` and the event `on:`/`off:` keys). The reader now treats only `true`/`false` as booleans.
+- `{growth_pct}` is the size of the change; the text says "up" or "down".
+- Images compressed from 7 MB of PNG to 176 kB of WebP (`tools/compress_images.R`).
+- The scenario hash is SHA-256 of the file (base R, so R ≥ 4.5 is now required; webR is 4.6).
+
 ### 4.1 Format
 
 - **Two files per scenario.** `scenario.yaml` is public and shipped to the client. `exemplars.yaml` stays with the master. Anything bundled into a static site can be downloaded, so hidden content must never be shipped.

@@ -291,7 +291,23 @@ simulators <- function() {
       params = seir2_params,
       init = seir2_init,
       simulate = seir2_simulate,
-      totals = seir2_totals
+      totals = seir2_totals,
+      from_scenario = seir2_from_scenario
     )
   )
+}
+
+# Build parameters and initial state from a validated scenario's
+# population / parameters / initial blocks.
+seir2_from_scenario <- function(sc) {
+  pr <- sc$parameters %||% list()
+  args <- lapply(pr, function(v) if (is.list(v)) unlist(v) else v)
+  if (!is.null(pr$beta)) args$beta <- do.call(rbind, lapply(pr$beta, function(r) as.numeric(unlist(r))))
+  args$N <- sc$population$N
+  args$prop_high <- unlist(sc$population$prop)[[2]]
+  params <- do.call(seir2_params, args)
+  init <- seir2_init(params,
+                     infectious = as.numeric(unlist(sc$initial$infectious)),
+                     exposed = as.numeric(unlist(sc$initial$exposed %||% c(0, 0))))
+  list(params = params, init = init)
 }

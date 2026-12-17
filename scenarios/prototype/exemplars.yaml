@@ -1,0 +1,34 @@
+# Exemplar strategies for the instructor's app. NEVER shipped to students.
+# Each is replayed many times to show how much of the outcome is down to chance.
+# Interventions follow either a fixed schedule (weeks, e.g. "3-10") or rules
+# checked at the start of each week on the previous week's reported data.
+
+scenario: uflu-cambridge
+replicates: 500
+
+exemplars:
+  - id: do_nothing
+    label: "Do nothing"
+    description: "No interventions at all."
+
+  - id: schools_only
+    label: "Close schools for the whole outbreak"
+    schedule:
+      school_closure: ["1-26"]
+
+  - id: early_lockdown
+    label: "Lock down early, weeks 3-10"
+    schedule:
+      lockdown: ["3-10"]
+
+  - id: late_lockdown
+    label: "Lock down late, weeks 10-17"
+    schedule:
+      lockdown: ["10-17"]
+
+  - id: reactive
+    label: "Lock down at 200 reported cases a week; lift below 50"
+    rules:
+      - intervention: lockdown
+        on: "reported_cases > 200"
+        off: "reported_cases < 50"

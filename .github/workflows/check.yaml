@@ -3,7 +3,7 @@ name: check
 on:
   push:
     branches: [main]
-    paths: [uflusim/**, .github/workflows/check.yaml]
+    paths: [uflusim/**, scenarios/**, tools/validate_scenarios.R, .github/workflows/check.yaml]
   pull_request:
 jobs:
   check:
@@ -20,3 +20,7 @@ jobs:
       - uses: r-lib/actions/check-r-package@v2
         with:
           working-directory: uflusim
+      - name: Validate scenarios
+        run: |
+          R CMD INSTALL uflusim
+          Rscript tools/validate_scenarios.R
