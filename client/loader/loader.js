@@ -33,7 +33,14 @@
     U.callbacks.splice(0).forEach(cb => cb(join));
     update();
   }
+  // Shinylive reloads the page once on a first visit (when its service worker
+  // takes control), so a typed code is kept in the URL and in sessionStorage.
+  function setUrl(code) {
+    const q = code ? "?session=" + code + "&via=code" : "";
+    try { history.replaceState(null, "", location.pathname + q + location.hash); } catch (e) {}
+  }
   function fail(msg, code) {
+    setUrl("");
     show("uflu-l-checking", false); show("uflu-l-form", true);
     if (code) $("uflu-l-code").value = code;
     $("uflu-l-msg").textContent = msg;
@@ -66,7 +73,11 @@
         : "Class codes use the letters A\u2013Z except I, L and O, and the digits 2\u20139.");
     }
     $("uflu-l-msg").textContent = "";
+    setUrl(code);
     lookup(code, "code");
+  });
+  $("uflu-l-code").addEventListener("input", ev => {
+    try { sessionStorage.setItem("uflu_l_draft", ev.target.value); } catch (e) {}
   });
   $("uflu-l-skip").addEventListener("click", () => decide({ mode: "practice", session: "", scenario: "", route: "practice" }));
 
@@ -80,9 +91,13 @@
   const params = new URLSearchParams(window.location.search);
   const code = normalise(params.get("session") || params.get("code"));
   if (code) {
-    if (CODE_RE.test(code)) lookup(code, params.get("via") === "qr" ? "qr" : "link");
+    const via = params.get("via");
+    if (CODE_RE.test(code)) lookup(code, via === "qr" || via === "code" ? via : "link");
     else fail("The link's class code isn't valid. Type the code your instructor gave you.", code);
   } else {
+    let draft = "";
+    try { draft = sessionStorage.getItem("uflu_l_draft") || ""; } catch (e) {}
+    if (draft) $("uflu-l-code").value = draft;
     show("uflu-l-form", true);
   }
 })();
