@@ -115,6 +115,21 @@ Before any real development, prove each risky link end to end with throw-away co
 
 **Exit criterion:** a phone that scans the QR **and** a laptop that types the class code both load the app, run a single Rcpp call, and get their result into the master. Fix whatever breaks before Phase 1.
 
+### Phase 0 results (2026-12-17)
+
+| Check | Result |
+|---|---|
+| Rcpp → WASM via r-universe | ✅ `uflusim` 0.0.1 built on all platforms, including WebAssembly (R 4.6.0), at `monkeymyshkin.r-universe.dev` |
+| Shinylive bundles it | ✅ route (a): `shinylive::export()` bundles the r-universe WASM binary when `uflusim` is installed from r-universe (done in the GitHub Actions Pages build) |
+| RNG equality | ✅ `spike_info(2027)` checksum 827623 identical in native R 4.5.1 (arm64) and webR R 4.6.0 (wasm32) |
+| Query string through the iframe | ✅ `?session=CODE` read from the top-level page |
+| Quick tunnel | ❌ 4/4 failures; replaced by the relay Worker |
+| Relay | ✅ open/join/submit/collect/close/purge; duplicate-safe sync; token required for reading; other websites' origins refused (403); short link redirect |
+| Link and typed-code join (headless Chrome, live site) | ✅ both joined, ran the simulator, submitted; master collected both |
+| Load time (desktop Chrome, home broadband) | Cold 16–18 s, warm ~6 s, inside the 30 s / 5 s budget for cold; warm slightly over |
+| Download size | Site is 66 MB uncompressed (mostly the webR runtime, 62 MB), served compressed; Shiny packages come from the webR repository on top. Classroom estimate of 30–60 MB per student stands; measure on real devices |
+| **Still to do (needs people and devices)** | Phone scanning the QR; laptops on Safari/Firefox/Edge; **university Wi-Fi (eduroam)** incl. `workers.dev` and `r-universe.dev` not blocked; a mid-range phone's load time |
+
 ---
 
 ## 3. Phase 1 — Simulator package `uflusim` (Rcpp)

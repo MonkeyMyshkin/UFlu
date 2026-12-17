@@ -2,7 +2,7 @@
 # UFlu student client — Phase 0 spike. Proves: uflusim (Rcpp, WebAssembly) loads
 # in Shinylive; join by link/QR or typed code; POST results to the relay Worker.
 library(shiny)
-library(bslib)
+suppressPackageStartupMessages(library(bslib))
 library(uflusim)
 
 RELAY_URL <- "https://uflu-relay.RELAY_SUBDOMAIN.workers.dev"  # set by tools/build_client.R
