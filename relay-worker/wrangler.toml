@@ -1,0 +1,19 @@
+name = "uflu-relay"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+CLIENT_URL = "https://monkeymyshkin.github.io/UFlu/"
+ALLOWED_ORIGINS = "https://monkeymyshkin.github.io"
+
+# Created with: npx wrangler d1 create uflu
+[[d1_databases]]
+binding = "DB"
+database_name = "uflu"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# Daily purge of anything older than 7 days
+[triggers]
+crons = ["17 3 * * *"]
+
+# ADMIN_TOKEN is a secret: npx wrangler secret put ADMIN_TOKEN

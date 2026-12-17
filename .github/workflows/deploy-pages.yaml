@@ -1,0 +1,43 @@
+# Build the Shinylive student app and publish it to GitHub Pages.
+name: deploy-pages
+on:
+  push:
+    branches: [main]
+    paths: [client/**, tools/build_client.R, .github/workflows/deploy-pages.yaml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Install R packages (uflusim from r-universe)
+        run: |
+          install.packages(c("shinylive", "shiny", "bslib", "jsonlite"))
+          install.packages("uflusim", repos = c("https://monkeymyshkin.r-universe.dev", "https://cloud.r-project.org"))
+        shell: Rscript {0}
+      - name: Export Shinylive app
+        env:
+          UFLU_RELAY_URL: ${{ vars.UFLU_RELAY_URL }}
+        run: Rscript tools/build_client.R
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

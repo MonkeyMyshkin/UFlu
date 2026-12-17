@@ -1,0 +1,3 @@
+# Copy to master/.Renviron (never commit it) and fill in.
+UFLU_RELAY_URL=https://uflu-relay.<your-subdomain>.workers.dev
+UFLU_RELAY_TOKEN=<the ADMIN_TOKEN you set on the Worker>

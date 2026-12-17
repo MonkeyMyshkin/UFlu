@@ -1,0 +1,4 @@
+useDynLib(uflusim, .registration = TRUE)
+importFrom(Rcpp, sourceCpp)
+export(rbinom_chain)
+export(spike_info)
