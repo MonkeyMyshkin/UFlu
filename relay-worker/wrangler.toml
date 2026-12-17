@@ -10,7 +10,7 @@ ALLOWED_ORIGINS = "https://monkeymyshkin.github.io"
 [[d1_databases]]
 binding = "DB"
 database_name = "uflu"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "5e4ed5fe-b404-4262-b0b8-fd1559447d93"
 
 # Daily purge of anything older than 7 days
 [triggers]

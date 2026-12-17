@@ -116,6 +116,11 @@ export default {
     if (parts.length === 0) return Response.redirect(env.CLIENT_URL, 302);
 
     if (parts[0] === "s" && parts[1]) {
+      // Browsers always send Origin on cross-site requests: refuse other websites
+      // outright (CORS alone would only stop them reading the reply).
+      if (request.headers.get("Origin") && !cors["Access-Control-Allow-Origin"]) {
+        return json({ error: "origin not allowed" }, 403);
+      }
       const code = parts[1].toUpperCase();
       if (!CODE_RE.test(code)) return json({ error: "invalid code" }, 400);
       const s = await openSession(env, code);
